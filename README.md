@@ -50,6 +50,10 @@ Planned protections:
 - Vitest, Prettier
 - Vercel
 
+## Documentation
+
+See [docs/SPEC.md](docs/SPEC.md) for the full specification.
+
 ## Development
 
 ```bash
