@@ -1,72 +1,66 @@
-# ELXIV AI Website Auditor
+# ELXIV Website Auditor
 
-An AI-powered website auditing SaaS by **ELXIV Systems**.
+A free web app by **ELXIV Systems** that audits a single web page and turns the results into a clear report you can show to a non-technical client.
 
-ELXIV AI Website Auditor is an agentic website auditing platform designed to analyze websites, identify technical issues, evaluate SEO and performance, and generate evidence-based reports with actionable recommendations.
-
-The goal is to make professional website auditing more accessible through a transparent AI agent that uses real inspection tools rather than relying on assumptions.
+> **Status:** In development. The features below are planned and not all of them are available yet.
 
 ## Planned Features
 
-- **SEO Analysis:** Evaluate metadata, headings, indexing signals, and other SEO factors.
-- **Performance Analysis:** Identify performance issues and opportunities for optimization.
-- **HTML Inspection:** Analyze website structure and document elements.
-- **Link Analysis:** Inspect internal and external links.
-- **Image Analysis:** Evaluate image attributes and optimization opportunities.
-- **Security Checks:** Identify common website security issues.
-- **AI Agent:** Coordinate inspection tools and interpret their findings.
-- **Live Tool Execution:** Display the agent's inspection process in real time.
-- **Transparent Scoring:** Provide explainable scores backed by collected evidence.
-- **Detailed Reports:** Generate downloadable Markdown and JSON reports.
+- Audit any public page by URL, with live progress and cancel
+- Six categories: Performance, Accessibility, SEO, Security, Links and Structure
+- Overall score and a score for each category
+- Severity, evidence, plain-language explanation and fix for every issue
+- Filter, search and copy findings
+- Private report link, Markdown and JSON download, Print / Save as PDF
+- A sample report
+- No signup and no visitor API key
 
-## Technology Stack
+## How Scoring Works
 
-- Next.js 16 (App Router)
-- React 19
-- TypeScript 5.9
-- Tailwind CSS 4
-- shadcn/ui
-- Zod 4
-- OpenAI SDK
-- Cheerio
-- Drizzle ORM
-- PostgreSQL
-- Vitest
-- Playwright
+- **Performance** (mobile) and **Accessibility** come from the Google PageSpeed Insights API.
+- **SEO, Security, Links and Structure** are checked by the app's own code. Each starts at 100, with deductions per issue: Critical 30, High 18, Medium 10, Low 5 (minimum 0).
+- The overall score is the average of completed categories. A category that could not be completed shows N/A.
+- AI only explains and prioritizes findings. It never changes a score, and the report still works if AI is unavailable.
 
-## Project Vision
+## Limits
 
-The vision is to build a reliable website auditing platform that combines automated technical inspection with AI-powered analysis.
-
-Every finding should be supported by verifiable evidence, every score should be explainable, and every recommendation should help website owners understand what needs improvement and why.
+- 3 audits per IP and 45 audits site-wide per day. A full quota resets after 24 hours.
+- Failed or cancelled audits do not use your quota.
+- Up to 10 attempts per IP per hour.
+- Up to 50 unique links are checked per page.
+- Reports are kept for 30 days.
 
 ## Security
 
-Security is a core consideration of the platform.
+Planned protections:
 
-Planned protections include:
+- Only public `http` and `https` URLs are accepted
+- SSRF prevention, including validation of every redirect and link
+- Time and size limits on fetched pages
+- API keys stay on the server
+- IP addresses are stored only as a hash
 
-- SSRF prevention
-- Rate limiting
-- Safe URL validation
-- Controlled website inspection
+## Technology Stack
+
+- Next.js 16 (App Router), React 19, TypeScript 5.9
+- Tailwind CSS 4
+- PostgreSQL (Neon), Drizzle ORM
+- Zod 4, Cheerio
+- Gemini API, PageSpeed Insights API
+- Vitest, Prettier
+- Vercel
 
 ## Development
 
-This project is currently in its initial development stage.
-
-To run the development server:
-
 ```bash
+npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser.
-
-You can start editing the application by modifying `app/page.tsx`.
+Copy `.env.example` to `.env.local` and fill in your own keys. Then open [http://localhost:3000](http://localhost:3000).
 
 ## About ELXIV Systems
 
-ELXIV AI Website Auditor is developed by **ELXIV Systems**, a software and technology company focused on building modern web applications, SaaS platforms, and practical software solutions.
+ELXIV Website Auditor is developed by **ELXIV Systems**, a software and technology company focused on building modern web applications, SaaS platforms, and practical software solutions.
 
 **The Past Shaped Us. The Future Is Ours.**
