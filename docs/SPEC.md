@@ -17,14 +17,14 @@ A free web app that audits one web page and produces a report a non-technical cl
 
 ## Categories
 
-| Category | Checks | Source |
-|---|---|---|
-| Performance | Mobile: LCP (good ≤ 2.5 s), CLS (good ≤ 0.1), TBT | PageSpeed Insights |
-| Accessibility | Alt text, form labels, contrast, page language | PageSpeed Insights |
-| SEO | Title, meta description, headings, canonical, indexability | Own code |
-| Security | HTTPS and security headers | Own code |
-| Links | Broken links, up to 50 unique | Own code |
-| Structure | HTML validity, semantic tags, image dimensions and formats | Own code |
+| Category      | Checks                                                     | Source             |
+| ------------- | ---------------------------------------------------------- | ------------------ |
+| Performance   | Mobile: LCP (good ≤ 2.5 s), CLS (good ≤ 0.1), TBT          | PageSpeed Insights |
+| Accessibility | Alt text, form labels, contrast, page language             | PageSpeed Insights |
+| SEO           | Title, meta description, headings, canonical, indexability | Own code           |
+| Security      | HTTPS and security headers                                 | Own code           |
+| Links         | Broken links, up to 50 unique                              | Own code           |
+| Structure     | HTML validity, semantic tags, image dimensions and formats | Own code           |
 
 ## Scoring
 
@@ -64,11 +64,11 @@ A free web app that audits one web page and produces a report a non-technical cl
 
 ## Pages and States
 
-| Route | States |
-|---|---|
-| `/` | Idle, submitting, invalid or internal URL, IP quota full, site quota full, attempt limit, server error |
-| `/audits/[id]` | Running, completed, no issues, category N/A, no AI, failed, cancelled, not found, expired |
-| `/methodology` | Criteria, scoring, limits, retention |
+| Route          | States                                                                                                 |
+| -------------- | ------------------------------------------------------------------------------------------------------ |
+| `/`            | Idle, submitting, invalid or internal URL, IP quota full, site quota full, attempt limit, server error |
+| `/audits/[id]` | Running, completed, no issues, category N/A, no AI, failed, cancelled, not found, expired              |
+| `/methodology` | Criteria, scoring, limits, retention                                                                   |
 
 All pages work at 360 px, in light and dark mode.
 
@@ -87,11 +87,11 @@ The audit runs with `after()`. The client polls its status. A stuck run is marke
 
 ## API
 
-| Endpoint | Result | Errors |
-|---|---|---|
-| `POST /api/audits` | `id` | 400, 429, 500 |
-| `GET /api/audits/[id]` | Current step or report | 404, 410, 500 |
-| `POST /api/audits/[id]/cancel` | Confirmation | 404, 409, 500 |
+| Endpoint                       | Result                 | Errors        |
+| ------------------------------ | ---------------------- | ------------- |
+| `POST /api/audits`             | `id`                   | 400, 429, 500 |
+| `GET /api/audits/[id]`         | Current step or report | 404, 410, 500 |
+| `POST /api/audits/[id]/cancel` | Confirmation           | 404, 409, 500 |
 
 ## Data
 
@@ -121,20 +121,20 @@ db/
 
 Modern, minimal, luxury. Follows the system theme, with a manual toggle. Fonts: Geist and Geist Mono. Contrast meets WCAG AA.
 
-| Token | Light | Dark |
-|---|---|---|
+| Token      | Light   | Dark    |
+| ---------- | ------- | ------- |
 | background | #F7F4EC | #0F0F11 |
-| surface | #FFFDF8 | #18181B |
-| text | #1F1E1C | #F1EEE7 |
-| muted | #66625B | #A5A19A |
-| border | #E3DED3 | #2B2B30 |
-| accent | #7A5C24 | #D9BC7A |
-| on accent | #FFFDF8 | #17140D |
-| glow | #C9A45C | #E8CC8A |
-| critical | #B23A30 | #FF8A7A |
-| high | #A04A12 | #F2A15F |
-| medium | #74477A | #C9A0CE |
-| low | #525C68 | #A3AFBD |
+| surface    | #FFFDF8 | #18181B |
+| text       | #1F1E1C | #F1EEE7 |
+| muted      | #66625B | #A5A19A |
+| border     | #E3DED3 | #2B2B30 |
+| accent     | #7A5C24 | #D9BC7A |
+| on accent  | #FFFDF8 | #17140D |
+| glow       | #C9A45C | #E8CC8A |
+| critical   | #B23A30 | #FF8A7A |
+| high       | #A04A12 | #F2A15F |
+| medium     | #74477A | #C9A0CE |
+| low        | #525C68 | #A3AFBD |
 
 Severity always has a text label. Glow only on borders, hover, focus and the score ring, softer in light mode.
 

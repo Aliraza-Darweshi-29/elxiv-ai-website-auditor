@@ -14,7 +14,8 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "ELXIV Website Auditor | Clear Website Audit Reports",
-  description: "Free website audit for any page: performance, accessibility, SEO, security, links and structure, explained in plain English with practical fixes.",
+  description:
+    "Free website audit for any page: performance, accessibility, SEO, security, links and structure, explained in plain English with practical fixes.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
