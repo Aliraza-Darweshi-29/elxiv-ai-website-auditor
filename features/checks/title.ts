@@ -1,7 +1,13 @@
 import { load } from "cheerio";
 
 export type Finding = {
-  category: "seo";
+  category:
+    | "performance"
+    | "accessibility"
+    | "seo"
+    | "security"
+    | "links"
+    | "structure";
   severity: "critical" | "high" | "medium" | "low";
   title: string;
   evidence: string;

@@ -95,7 +95,7 @@ The audit runs with `after()`. The client polls its status. A stuck run is marke
 
 ## Data
 
-- `audits`: id, url, status (running, completed, failed, cancelled), step, score, category_scores, links, summary, ip_hash, created_at, expires_at
+- `audits`: id, url, status (running, completed, failed, cancelled), step, error, score, category_scores, links, summary, ip_hash, created_at, expires_at (null for the sample report). After expiry every other column is cleared.summary, ip_hash, created_at, expires_at
 - `findings`: id, audit_id, category, severity, title, evidence, fix, explanation
 - `limits`: key (IP hash or site), used, window_started_at, blocked_until, attempts, attempts_window_started_at
 
