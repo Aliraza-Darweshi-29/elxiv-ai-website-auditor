@@ -16,6 +16,7 @@ const styles = {
   report: "space-y-4",
   url: "break-all underline",
   finding: "font-semibold",
+  cancel: "rounded border px-4 py-2",
 };
 
 export default function ReportView({ id }: { id: string }) {
@@ -51,6 +52,15 @@ export default function ReportView({ id }: { id: string }) {
     };
   }, [id]);
 
+  async function cancel() {
+    const response = await fetch(`/api/audits/${id}/cancel`, {
+      method: "POST",
+    });
+
+    // On failure the next poll shows what really happened.
+    if (response.ok && report) setReport({ ...report, status: "cancelled" });
+  }
+
   if (error) return <p role="alert">{error}</p>;
   if (!report) return <p>Loading...</p>;
 
@@ -61,7 +71,12 @@ export default function ReportView({ id }: { id: string }) {
       </a>
 
       {report.status === "running" && (
-        <p>{steps[report.step ?? ""] ?? "Working..."}</p>
+        <>
+          <p>{steps[report.step ?? ""] ?? "Working..."}</p>
+          <button type="button" onClick={cancel} className={styles.cancel}>
+            Cancel
+          </button>
+        </>
       )}
       {report.status === "failed" && <p role="alert">{report.error}</p>}
       {report.status === "cancelled" && <p>This audit was cancelled.</p>}

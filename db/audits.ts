@@ -34,12 +34,13 @@ export async function insertFindings(auditId: string, items: Finding[]) {
 }
 
 // Only a running audit may change, so a cancelled one never becomes completed.
-export async function updateRunning(
+export function updateRunning(
   id: string,
   values: Partial<typeof audits.$inferInsert>,
 ) {
-  await getDb()
+  return getDb()
     .update(audits)
     .set(values)
-    .where(and(eq(audits.id, id), eq(audits.status, "running")));
+    .where(and(eq(audits.id, id), eq(audits.status, "running")))
+    .returning({ id: audits.id });
 }
