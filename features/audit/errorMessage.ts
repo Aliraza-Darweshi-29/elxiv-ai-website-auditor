@@ -5,6 +5,8 @@ export function errorMessage(code: string | null) {
     return `The site returned an error (${code.slice(5)}).`;
   }
 
+  if (code === "STUCK") return "The audit took too long. Please try again.";
+
   return (
     fetchMessages[code as FetchErrorCode] ??
     "Something went wrong. Please try again."

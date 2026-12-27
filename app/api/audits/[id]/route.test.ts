@@ -1,12 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { findAudit } from "../../../../db/audits";
+import { findAudit, updateRunning } from "../../../../db/audits";
 
 import { GET } from "./route";
 
 vi.mock("../../../../db/audits", () => ({
   findAudit: vi.fn(),
   listFindings: vi.fn(async () => []),
+  updateRunning: vi.fn(),
 }));
 
 const id = "3f8b2c1e-9a4d-4e7b-8c2a-1d5f6a7b8c9d";
@@ -47,5 +48,26 @@ describe("GET /api/audits/[id]", () => {
     stored({ expiresAt: new Date(0) });
 
     expect((await read()).status).toBe(410);
+  });
+
+  it("marks a stuck run as failed", async () => {
+    stored({ status: "running", createdAt: new Date(0) });
+    stored({ status: "failed", error: "STUCK" });
+    const body = await (await read()).json();
+
+    expect(updateRunning).toHaveBeenCalledWith(id, {
+      status: "failed",
+      error: "STUCK",
+    });
+    expect(body.error).toBe("The audit took too long. Please try again.");
+  });
+
+  it("leaves a recent run alone", async () => {
+    vi.mocked(updateRunning).mockClear();
+    stored({ status: "running", createdAt: new Date() });
+    const body = await (await read()).json();
+
+    expect(body.status).toBe("running");
+    expect(updateRunning).not.toHaveBeenCalled();
   });
 });

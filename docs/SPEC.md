@@ -83,7 +83,7 @@ All pages work at 360 px, in light and dark mode.
 7. Ask AI for explanations (continue on failure).
 8. Save and show the report.
 
-The audit runs with `after()`. The client polls its status. A stuck run is marked failed after a deadline.
+The audit runs with `after()`. The client polls its status.A run still running after 120 seconds is marked failed when it is read.
 
 ## API
 

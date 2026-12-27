@@ -45,6 +45,8 @@ export default function AuditForm() {
         <input
           name="url"
           type="text"
+          inputMode="url"
+          autoCapitalize="none"
           required
           defaultValue={state.url}
           placeholder="https://example.com"
