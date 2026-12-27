@@ -38,6 +38,7 @@ export const category = pgEnum("category", [
 export const audits = pgTable("audits", {
   id: uuid("id").primaryKey().defaultRandom(),
   url: text("url"),
+  pageTitle: text("page_title"),
   status: status("status").default("running"),
   step: text("step"),
   error: text("error"),
