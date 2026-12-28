@@ -1,6 +1,7 @@
 import { insertFindings, updateRunning } from "../../db/audits";
 import { checkTitle } from "../checks/title";
 import { fetchMessages, fetchPage } from "../fetch/fetchPage";
+import { checkSeo } from "../checks/seo";
 
 export async function runAudit(id: string, url: string) {
   try {
@@ -15,12 +16,16 @@ export async function runAudit(id: string, url: string) {
     }
 
     await updateRunning(id, { step: "checking" });
-    const { pageTitle, findings } = checkTitle(page.html);
+    const title = checkTitle(page.html);
+    const findings = [...title.findings, ...checkSeo(page.html, page.headers)];
 
     await updateRunning(id, { step: "saving" });
     // Findings are saved first so a completed report is never missing them.
     await insertFindings(id, findings);
-    await updateRunning(id, { status: "completed", pageTitle });
+    await updateRunning(id, {
+      status: "completed",
+      pageTitle: title.pageTitle,
+    });
   } catch (error) {
     const code = error instanceof Error ? error.message : "";
 

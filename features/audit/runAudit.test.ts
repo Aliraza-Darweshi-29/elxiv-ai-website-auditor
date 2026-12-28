@@ -30,9 +30,13 @@ describe("runAudit", () => {
     answer(200, "<head></head>");
     await run();
 
-    expect(insertFindings).toHaveBeenCalledWith("id", [
-      expect.objectContaining({ title: "Page has no title" }),
-    ]);
+    expect(insertFindings).toHaveBeenCalledWith(
+      "id",
+      expect.arrayContaining([
+        expect.objectContaining({ title: "Page has no title" }),
+        expect.objectContaining({ title: "Page has no main heading" }),
+      ]),
+    );
     expect(updateRunning).toHaveBeenLastCalledWith("id", {
       status: "completed",
       pageTitle: "",
