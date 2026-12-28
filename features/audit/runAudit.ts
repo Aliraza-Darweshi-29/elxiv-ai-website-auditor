@@ -1,8 +1,9 @@
 import { insertFindings, updateRunning } from "../../db/audits";
+import { checkLinks } from "../checks/links";
+import { checkSecurity } from "../checks/security";
+import { checkSeo } from "../checks/seo";
 import { checkTitle } from "../checks/title";
 import { fetchMessages, fetchPage } from "../fetch/fetchPage";
-import { checkSeo } from "../checks/seo";
-import { checkSecurity } from "../checks/security";
 
 export async function runAudit(id: string, url: string) {
   try {
@@ -18,10 +19,12 @@ export async function runAudit(id: string, url: string) {
 
     await updateRunning(id, { step: "checking" });
     const title = checkTitle(page.html);
+    const links = await checkLinks(page.html, page.url);
     const findings = [
       ...title.findings,
       ...checkSeo(page.html, page.headers),
       ...checkSecurity(page.url, page.headers),
+      ...links.findings,
     ];
     await updateRunning(id, { step: "saving" });
     // Findings are saved first so a completed report is never missing them.
@@ -29,6 +32,7 @@ export async function runAudit(id: string, url: string) {
     await updateRunning(id, {
       status: "completed",
       pageTitle: title.pageTitle,
+      links: links.links,
     });
   } catch (error) {
     const code = error instanceof Error ? error.message : "";

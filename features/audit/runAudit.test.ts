@@ -2,7 +2,6 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { insertFindings, updateRunning } from "../../db/audits";
 import { fetchPage } from "../fetch/fetchPage";
-
 import { runAudit } from "./runAudit";
 
 vi.mock("../../db/audits", () => ({
@@ -40,6 +39,7 @@ describe("runAudit", () => {
     expect(updateRunning).toHaveBeenLastCalledWith("id", {
       status: "completed",
       pageTitle: "",
+      links: { total: 0, checked: 0, items: [] },
     });
   });
 
