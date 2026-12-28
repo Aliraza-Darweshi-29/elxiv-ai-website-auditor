@@ -15,11 +15,11 @@ vi.mock("../fetch/fetchPage", async (original) => ({
 }));
 
 const answer = (status: number, html: string) =>
-  vi
-    .mocked(fetchPage)
-    .mockResolvedValueOnce({ status, html } as Awaited<
-      ReturnType<typeof fetchPage>
-    >);
+  vi.mocked(fetchPage).mockResolvedValueOnce({
+    status,
+    html,
+    url: new URL("https://example.com"),
+  } as Awaited<ReturnType<typeof fetchPage>>);
 
 const run = () => runAudit("id", "https://example.com");
 
