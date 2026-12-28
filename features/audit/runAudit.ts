@@ -2,6 +2,7 @@ import { insertFindings, updateRunning } from "../../db/audits";
 import { checkLinks } from "../checks/links";
 import { checkSecurity } from "../checks/security";
 import { checkSeo } from "../checks/seo";
+import { checkStructure } from "../checks/structure";
 import { checkTitle } from "../checks/title";
 import { fetchMessages, fetchPage } from "../fetch/fetchPage";
 
@@ -24,6 +25,7 @@ export async function runAudit(id: string, url: string) {
       ...title.findings,
       ...checkSeo(page.html, page.headers),
       ...checkSecurity(page.url, page.headers),
+      ...checkStructure(page.html),
       ...links.findings,
     ];
     await updateRunning(id, { step: "saving" });
