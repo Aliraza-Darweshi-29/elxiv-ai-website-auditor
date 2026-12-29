@@ -4,6 +4,7 @@ import { insertAudit } from "../../../db/audits";
 
 import { POST } from "./route";
 
+vi.mock("server-only", () => ({}));
 vi.mock("next/server", () => ({ after: vi.fn() }));
 vi.mock("../../../db/audits", () => ({
   insertAudit: vi.fn(async () => "new-id"),

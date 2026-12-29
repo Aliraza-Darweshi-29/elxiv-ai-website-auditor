@@ -1,12 +1,18 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { insertFindings, updateRunning } from "../../db/audits";
+import { checkPageSpeed } from "../checks/pagespeed";
 import { fetchPage } from "../fetch/fetchPage";
 import { runAudit } from "./runAudit";
 
 vi.mock("../../db/audits", () => ({
   insertFindings: vi.fn(),
   updateRunning: vi.fn(),
+}));
+const speed = { performance: null, accessibility: null, metrics: null };
+
+vi.mock("../checks/pagespeed", () => ({
+  checkPageSpeed: vi.fn(async () => ({ result: speed, findings: [] })),
 }));
 vi.mock("../fetch/fetchPage", async (original) => ({
   ...(await original<typeof import("../fetch/fetchPage")>()),
@@ -40,7 +46,15 @@ describe("runAudit", () => {
       status: "completed",
       pageTitle: "",
       links: { total: 0, checked: 0, items: [] },
+      categoryScores: speed,
     });
+  });
+
+  it("asks PageSpeed about the final page URL", async () => {
+    answer(200, "<head></head>");
+    await run();
+
+    expect(checkPageSpeed).toHaveBeenCalledWith(new URL("https://example.com"));
   });
 
   it("fails when the site returns an error", async () => {

@@ -1,3 +1,4 @@
+import type { PageSpeed } from "../checks/pagespeed";
 import type { Finding } from "../checks/title";
 
 export type Report = {
@@ -7,5 +8,6 @@ export type Report = {
   pageTitle: string | null;
   error?: string;
   findings: Finding[];
+  categoryScores: PageSpeed | null;
   expiresAt: string | null;
 };
