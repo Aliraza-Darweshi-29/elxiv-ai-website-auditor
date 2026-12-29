@@ -46,7 +46,8 @@ describe("runAudit", () => {
       status: "completed",
       pageTitle: "",
       links: { total: 0, checked: 0, items: [] },
-      categoryScores: speed,
+      score: expect.any(Number),
+      categoryScores: expect.objectContaining({ ...speed, links: 100 }),
     });
   });
 

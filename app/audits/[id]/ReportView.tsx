@@ -2,10 +2,18 @@
 
 import { useEffect, useState } from "react";
 
-import type { PageSpeed } from "../../../features/checks/pagespeed";
 import type { Report } from "../../../features/audit/types";
 
 const POLL_MS = 2000;
+
+const categories = [
+  ["performance", "Performance (mobile)"],
+  ["accessibility", "Accessibility (mobile)"],
+  ["seo", "SEO"],
+  ["security", "Security"],
+  ["links", "Links"],
+  ["structure", "Structure"],
+] as const;
 
 const steps: Record<string, string> = {
   fetching: "Fetching the page...",
@@ -20,23 +28,11 @@ const styles = {
   cancel: "rounded border px-4 py-2",
 };
 
-function SpeedResults({ speed }: { speed: PageSpeed }) {
-  const { performance, accessibility, metrics } = speed;
-
-  return (
-    <ul>
-      <li>Performance (mobile): {performance ?? "N/A"}</li>
-      <li>Accessibility (mobile): {accessibility ?? "N/A"}</li>
-      <li>LCP: {metrics ? `${(metrics.lcp / 1000).toFixed(1)} s` : "N/A"}</li>
-      <li>CLS: {metrics ? metrics.cls.toFixed(2) : "N/A"}</li>
-      <li>TBT: {metrics ? `${Math.round(metrics.tbt)} ms` : "N/A"}</li>
-    </ul>
-  );
-}
-
 export default function ReportView({ id }: { id: string }) {
   const [report, setReport] = useState<Report>();
   const [error, setError] = useState("");
+
+  const metrics = report?.categoryScores?.metrics;
 
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>;
@@ -100,7 +96,27 @@ export default function ReportView({ id }: { id: string }) {
         <>
           {report.pageTitle && <p>Title: {report.pageTitle}</p>}
           {report.categoryScores && (
-            <SpeedResults speed={report.categoryScores} />
+            <>
+              <p>Overall score: {report.score ?? "N/A"}</p>
+              <ul>
+                {categories.map(([key, label]) => (
+                  // Reports saved before scoring have no own-category scores.
+                  <li key={key}>
+                    {label}: {report.categoryScores?.[key] ?? "N/A"}
+                  </li>
+                ))}
+              </ul>
+              <ul>
+                <li>
+                  LCP:{" "}
+                  {metrics ? `${(metrics.lcp / 1000).toFixed(1)} s` : "N/A"}
+                </li>
+                <li>CLS: {metrics ? metrics.cls.toFixed(2) : "N/A"}</li>
+                <li>
+                  TBT: {metrics ? `${Math.round(metrics.tbt)} ms` : "N/A"}
+                </li>
+              </ul>
+            </>
           )}
           {report.findings.length === 0 && <p>No issues found.</p>}
           {report.findings.map((finding) => (

@@ -6,6 +6,7 @@ import { checkSeo } from "../checks/seo";
 import { checkStructure } from "../checks/structure";
 import { checkTitle } from "../checks/title";
 import { fetchMessages, fetchPage } from "../fetch/fetchPage";
+import { scoreAudit } from "./score";
 
 export async function runAudit(id: string, url: string) {
   try {
@@ -40,7 +41,7 @@ export async function runAudit(id: string, url: string) {
       status: "completed",
       pageTitle: title.pageTitle,
       links: links.links,
-      categoryScores: speed.result,
+      ...scoreAudit(findings, speed.result),
     });
   } catch (error) {
     const code = error instanceof Error ? error.message : "";
