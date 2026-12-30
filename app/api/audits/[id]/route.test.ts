@@ -62,6 +62,18 @@ describe("GET /api/audits/[id]", () => {
     expect(body.error).toBe("The audit took too long. Please try again.");
   });
 
+  it("returns the link results", async () => {
+    const links = {
+      total: 3,
+      checked: 2,
+      items: [{ url: "https://example.com/a", state: "broken" }],
+    };
+    stored({ status: "completed", links });
+    const body = await (await read()).json();
+
+    expect(body.links).toEqual(links);
+  });
+
   it("leaves a recent run alone", async () => {
     vi.mocked(updateRunning).mockClear();
     stored({ status: "running", createdAt: new Date() });

@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import type { Report } from "../../../features/audit/types";
 
 const POLL_MS = 2000;
+const COPIED_MS = 2000;
 
 const categories = [
   ["performance", "Performance (mobile)"],
@@ -53,6 +54,11 @@ const styles = {
   label: "font-semibold",
   warning: "rounded border p-3",
   config: "overflow-x-auto rounded border p-3 text-sm",
+  filters: "grid gap-3 sm:grid-cols-3",
+  field: "flex flex-col gap-1",
+  input: "w-full rounded border px-3 py-2",
+  copy: "rounded border px-3 py-1",
+  list: "space-y-1 break-all",
   cancel: "rounded border px-4 py-2",
 };
 
@@ -89,6 +95,10 @@ function summarize(report: Report) {
 export default function ReportView({ id }: { id: string }) {
   const [report, setReport] = useState<Report>();
   const [error, setError] = useState("");
+  const [severity, setSeverity] = useState("all");
+  const [category, setCategory] = useState("all");
+  const [search, setSearch] = useState("");
+  const [copied, setCopied] = useState("");
 
   const metrics = report?.categoryScores?.metrics;
 
@@ -99,6 +109,16 @@ export default function ReportView({ id }: { id: string }) {
 
     // On failure the next poll shows what really happened.
     if (response.ok && report) setReport({ ...report, status: "cancelled" });
+  }
+
+  async function copy(key: string, text: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(key);
+      setTimeout(() => setCopied(""), COPIED_MS);
+    } catch {
+      // The browser can block clipboard access, so the label just stays "Copy".
+    }
   }
 
   useEffect(() => {
@@ -139,6 +159,18 @@ export default function ReportView({ id }: { id: string }) {
   const headerLines = findings.flatMap((item) =>
     item.category === "security" ? (item.fix.match(headerPattern) ?? []) : [],
   );
+
+  const shown = findings.filter(
+    (item) =>
+      (severity === "all" || item.severity === severity) &&
+      (category === "all" || item.category === category) &&
+      `${item.title} ${item.evidence} ${item.fix}`
+        .toLowerCase()
+        .includes(search.trim().toLowerCase()),
+  );
+  // Reports saved before link results were stored have no links.
+  const broken =
+    report.links?.items.filter((item) => item.state === "broken") ?? [];
 
   return (
     <div aria-live="polite" className={styles.report}>
@@ -198,33 +230,92 @@ export default function ReportView({ id }: { id: string }) {
           <section className={styles.section}>
             <h2 className={styles.heading}>Issues</h2>
             {findings.length === 0 && <p>No issues found.</p>}
+            {findings.length > 0 && (
+              <>
+                <div className={styles.filters}>
+                  <label className={styles.field}>
+                    Severity
+                    <select
+                      value={severity}
+                      onChange={(event) => setSeverity(event.target.value)}
+                      className={styles.input}
+                    >
+                      <option value="all">All</option>
+                      {severities.map((level) => (
+                        <option key={level} value={level}>
+                          {level}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className={styles.field}>
+                    Category
+                    <select
+                      value={category}
+                      onChange={(event) => setCategory(event.target.value)}
+                      className={styles.input}
+                    >
+                      <option value="all">All</option>
+                      {categories.map(([key, label]) => (
+                        <option key={key} value={key}>
+                          {label}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className={styles.field}>
+                    Search
+                    <input
+                      type="search"
+                      value={search}
+                      onChange={(event) => setSearch(event.target.value)}
+                      className={styles.input}
+                    />
+                  </label>
+                </div>
+                {shown.length === 0 && <p>No issues match the filters.</p>}
+              </>
+            )}
             <ul className={styles.findings}>
-              {findings.map((item) => (
-                <li
-                  key={`${item.category}:${item.title}`}
-                  className={styles.finding}
-                >
-                  <details>
-                    <summary className={styles.findingTitle}>
-                      <span className={styles.severity}>{item.severity}</span>:{" "}
-                      {item.title}
-                    </summary>
-                    <div className={styles.details}>
-                      <p>
-                        <span className={styles.label}>Evidence: </span>
-                        {item.evidence}
-                      </p>
-                      <p>
-                        <span className={styles.label}>How to fix: </span>
-                        {item.category === "security" &&
-                        headerPattern.test(item.fix)
-                          ? "Add the header from the security config below."
-                          : item.fix}
-                      </p>
-                    </div>
-                  </details>
-                </li>
-              ))}
+              {shown.map((item) => {
+                const key = `${item.category}:${item.title}`;
+
+                return (
+                  <li key={key} className={styles.finding}>
+                    <details>
+                      <summary className={styles.findingTitle}>
+                        <span className={styles.severity}>{item.severity}</span>
+                        : {item.title}
+                      </summary>
+                      <div className={styles.details}>
+                        <p>
+                          <span className={styles.label}>Evidence: </span>
+                          {item.evidence}
+                        </p>
+                        <p>
+                          <span className={styles.label}>How to fix: </span>
+                          {item.category === "security" &&
+                          headerPattern.test(item.fix)
+                            ? "Add the header from the security config below."
+                            : item.fix}
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            copy(
+                              key,
+                              `${item.severity.toUpperCase()}: ${item.title}\nEvidence: ${item.evidence}\nHow to fix: ${item.fix}`,
+                            )
+                          }
+                          className={styles.copy}
+                        >
+                          {copied === key ? "Copied" : "Copy"}
+                        </button>
+                      </div>
+                    </details>
+                  </li>
+                );
+              })}
             </ul>
           </section>
 
@@ -236,6 +327,49 @@ export default function ReportView({ id }: { id: string }) {
                 can break the site, so start with the Report-Only version.
               </p>
               <pre className={styles.config}>{headerLines.join("\n")}</pre>
+              <button
+                type="button"
+                onClick={() => copy("config", headerLines.join("\n"))}
+                className={styles.copy}
+              >
+                {copied === "config" ? "Copied" : "Copy config"}
+              </button>
+            </section>
+          )}
+
+          {report.links && (
+            <section className={styles.section}>
+              <h2 className={styles.heading}>Links</h2>
+              <p>
+                {report.links.checked} of {report.links.total} links checked.
+              </p>
+              {broken.length === 0 ? (
+                <p>No broken links found.</p>
+              ) : (
+                <>
+                  <p>
+                    {broken.length} broken{" "}
+                    {broken.length === 1 ? "link" : "links"}:
+                  </p>
+                  <ul className={styles.list}>
+                    {broken.map((item) => (
+                      <li key={item.url}>{item.url}</li>
+                    ))}
+                  </ul>
+                </>
+              )}
+              <details>
+                <summary className={styles.findingTitle}>
+                  All checked links
+                </summary>
+                <ul className={styles.details}>
+                  {report.links.items.map((item) => (
+                    <li key={item.url}>
+                      {item.state}: {item.url}
+                    </li>
+                  ))}
+                </ul>
+              </details>
             </section>
           )}
         </>

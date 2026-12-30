@@ -1,4 +1,5 @@
 import type { CategoryScores } from "./score";
+import type { LinkResult } from "../checks/links";
 import type { Finding } from "../checks/title";
 
 export type Report = {
@@ -10,5 +11,6 @@ export type Report = {
   findings: Finding[];
   score: number | null;
   categoryScores: CategoryScores | null;
+  links: { total: number; checked: number; items: LinkResult[] } | null;
   expiresAt: string | null;
 };

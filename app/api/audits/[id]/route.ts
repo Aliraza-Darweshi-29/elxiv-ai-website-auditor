@@ -49,6 +49,7 @@ export async function GET(
       pageTitle: audit.pageTitle,
       score: audit.score,
       categoryScores: audit.categoryScores,
+      links: audit.links,
       error: audit.status === "failed" ? errorMessage(audit.error) : undefined,
       findings: items.map(({ category, severity, title, evidence, fix }) => ({
         category,
