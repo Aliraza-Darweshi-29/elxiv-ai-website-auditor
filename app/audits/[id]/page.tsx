@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 const styles = {
   main: "mx-auto w-full max-w-xl space-y-6 px-4 py-12",
   title: "text-2xl font-semibold",
-  back: "underline",
+  back: "underline print:hidden",
 };
 
 export default function AuditPage({ params }: PageProps<"/audits/[id]">) {

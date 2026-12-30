@@ -11,6 +11,7 @@ export type Report = {
   findings: Finding[];
   score: number | null;
   categoryScores: CategoryScores | null;
+  summary: string | null;
   links: { total: number; checked: number; items: LinkResult[] } | null;
   expiresAt: string | null;
 };

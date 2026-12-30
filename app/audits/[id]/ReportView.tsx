@@ -1,29 +1,25 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { flushSync } from "react-dom";
 
+import {
+  brokenLinks,
+  categories,
+  cspWarning,
+  fixText,
+  headerLines,
+  metricLines,
+  notes,
+  plainSummary,
+  severities,
+  sortFindings,
+} from "../../../features/audit/display";
+import { toJson, toMarkdown } from "../../../features/audit/export";
 import type { Report } from "../../../features/audit/types";
 
 const POLL_MS = 2000;
 const COPIED_MS = 2000;
-
-const categories = [
-  ["performance", "Performance (mobile)"],
-  ["accessibility", "Accessibility (mobile)"],
-  ["seo", "SEO"],
-  ["security", "Security"],
-  ["links", "Links"],
-  ["structure", "Structure"],
-] as const;
-
-const severities = ["critical", "high", "medium", "low"] as const;
-
-const verdicts = [
-  [90, "is in good shape"],
-  [70, "is mostly healthy but needs a few fixes"],
-  [50, "needs work"],
-  [0, "needs urgent attention"],
-] as const;
 
 const steps: Record<string, string> = {
   fetching: "Fetching the page...",
@@ -31,65 +27,46 @@ const steps: Record<string, string> = {
   saving: "Saving the report...",
 };
 
-const headerPattern = /[A-Z][A-Za-z]*(?:-[A-Za-z]+)+: .+$/;
-
 const styles = {
   report: "space-y-8",
   site: "space-y-1",
   name: "text-xl font-semibold break-words",
   url: "break-all underline",
+  actions: "flex flex-wrap gap-3 print:hidden",
+  action: "rounded border px-4 py-2",
   section: "space-y-3",
   overall: "text-5xl font-semibold",
   outOf: "text-base",
   scores: "grid grid-cols-2 gap-3",
-  score: "rounded border p-3",
+  score: "rounded border p-3 print:break-inside-avoid",
   scoreValue: "text-2xl font-semibold",
   metrics: "flex flex-wrap gap-x-6 gap-y-1",
   heading: "text-lg font-semibold",
+  filters: "grid gap-3 sm:grid-cols-3 print:hidden",
+  field: "flex flex-col gap-1",
+  input: "w-full rounded border px-3 py-2",
   findings: "space-y-3",
-  finding: "rounded border p-3",
+  finding: "rounded border p-3 print:break-inside-avoid",
   findingTitle: "cursor-pointer font-semibold break-words",
   severity: "uppercase",
   details: "mt-3 space-y-2 break-words",
   label: "font-semibold",
+  copy: "rounded border px-3 py-1 print:hidden",
   warning: "rounded border p-3",
-  config: "overflow-x-auto rounded border p-3 text-sm",
-  filters: "grid gap-3 sm:grid-cols-3",
-  field: "flex flex-col gap-1",
-  input: "w-full rounded border px-3 py-2",
-  copy: "rounded border px-3 py-1",
+  config:
+    "overflow-x-auto rounded border p-3 text-sm print:overflow-visible print:whitespace-pre-wrap",
   list: "space-y-1 break-all",
   cancel: "rounded border px-4 py-2",
 };
 
-function summarize(report: Report) {
-  const { score, categoryScores, findings } = report;
-  const counts = severities.flatMap((level) => {
-    const total = findings.filter((item) => item.severity === level).length;
+function download(name: string, text: string, type: string) {
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  const link = document.createElement("a");
 
-    return total > 0 ? [`${total} ${level}`] : [];
-  });
-  const scored = categories.flatMap(([key, label]) => {
-    const value = categoryScores?.[key];
-
-    return typeof value === "number" ? [{ label, value }] : [];
-  });
-  const weakest = scored.sort((a, b) => a.value - b.value)[0];
-  const verdict = verdicts.find(([min]) => score !== null && score >= min);
-
-  return [
-    verdict
-      ? `This page scored ${score} out of 100 and ${verdict[1]}.`
-      : "There is not enough data for an overall score.",
-    findings.length === 0
-      ? "No issues were found."
-      : `We found ${findings.length} ${findings.length === 1 ? "issue" : "issues"} (${counts.join(", ")}).`,
-    weakest && weakest.value < 100
-      ? `The weakest area is ${weakest.label}.`
-      : "",
-  ]
-    .filter(Boolean)
-    .join(" ");
+  link.href = url;
+  link.download = name;
+  link.click();
+  URL.revokeObjectURL(url);
 }
 
 export default function ReportView({ id }: { id: string }) {
@@ -99,8 +76,6 @@ export default function ReportView({ id }: { id: string }) {
   const [category, setCategory] = useState("all");
   const [search, setSearch] = useState("");
   const [copied, setCopied] = useState("");
-
-  const metrics = report?.categoryScores?.metrics;
 
   async function cancel() {
     const response = await fetch(`/api/audits/${id}/cancel`, {
@@ -150,16 +125,31 @@ export default function ReportView({ id }: { id: string }) {
     };
   }, [id]);
 
+  useEffect(() => {
+    // A closed <details> hides its content in print, and a filter would hide issues.
+    function prepare() {
+      flushSync(() => {
+        setSeverity("all");
+        setCategory("all");
+        setSearch("");
+      });
+      document.querySelectorAll("details").forEach((item) => {
+        item.open = true;
+      });
+    }
+
+    window.addEventListener("beforeprint", prepare);
+
+    return () => window.removeEventListener("beforeprint", prepare);
+  }, []);
+
   if (error) return <p role="alert">{error}</p>;
   if (!report) return <p>Loading...</p>;
 
-  const findings = [...report.findings].sort(
-    (a, b) => severities.indexOf(a.severity) - severities.indexOf(b.severity),
-  );
-  const headerLines = findings.flatMap((item) =>
-    item.category === "security" ? (item.fix.match(headerPattern) ?? []) : [],
-  );
-
+  const findings = sortFindings(report.findings);
+  const config = headerLines(findings);
+  const broken = brokenLinks(report);
+  const host = new URL(report.url).hostname;
   const shown = findings.filter(
     (item) =>
       (severity === "all" || item.severity === severity) &&
@@ -168,16 +158,11 @@ export default function ReportView({ id }: { id: string }) {
         .toLowerCase()
         .includes(search.trim().toLowerCase()),
   );
-  // Reports saved before link results were stored have no links.
-  const broken =
-    report.links?.items.filter((item) => item.state === "broken") ?? [];
 
   return (
     <div aria-live="polite" className={styles.report}>
       <div className={styles.site}>
-        <h2 className={styles.name}>
-          {report.pageTitle || new URL(report.url).hostname}
-        </h2>
+        <h2 className={styles.name}>{report.pageTitle || host}</h2>
         <a href={report.url} rel="noreferrer" className={styles.url}>
           {report.url}
         </a>
@@ -196,12 +181,48 @@ export default function ReportView({ id }: { id: string }) {
 
       {report.status === "completed" && (
         <>
+          <div className={styles.actions}>
+            <button
+              type="button"
+              onClick={() =>
+                download(
+                  `elxiv-audit-${host}.md`,
+                  toMarkdown(report),
+                  "text/markdown",
+                )
+              }
+              className={styles.action}
+            >
+              Download Markdown
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                download(
+                  `elxiv-audit-${host}.json`,
+                  toJson(report),
+                  "application/json",
+                )
+              }
+              className={styles.action}
+            >
+              Download JSON
+            </button>
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className={styles.action}
+            >
+              Print / Save as PDF
+            </button>
+          </div>
+
           <section className={styles.section}>
             <p className={styles.overall}>
               {report.score ?? "N/A"}
               <span className={styles.outOf}> / 100</span>
             </p>
-            <p>{summarize(report)}</p>
+            <p>{plainSummary(report)}</p>
             <ul className={styles.scores}>
               {categories.map(([key, label]) => (
                 // Reports saved before scoring have no own-category scores.
@@ -213,18 +234,14 @@ export default function ReportView({ id }: { id: string }) {
                 </li>
               ))}
             </ul>
-            {report.categoryScores && (
-              <ul className={styles.metrics}>
-                <li>
-                  LCP:{" "}
-                  {metrics ? `${(metrics.lcp / 1000).toFixed(1)} s` : "N/A"}
-                </li>
-                <li>CLS: {metrics ? metrics.cls.toFixed(2) : "N/A"}</li>
-                <li>
-                  TBT: {metrics ? `${Math.round(metrics.tbt)} ms` : "N/A"}
-                </li>
-              </ul>
-            )}
+            <ul className={styles.metrics}>
+              {metricLines(report).map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
+            {notes(report).map((note) => (
+              <p key={note}>{note}</p>
+            ))}
           </section>
 
           <section className={styles.section}>
@@ -294,10 +311,7 @@ export default function ReportView({ id }: { id: string }) {
                         </p>
                         <p>
                           <span className={styles.label}>How to fix: </span>
-                          {item.category === "security" &&
-                          headerPattern.test(item.fix)
-                            ? "Add the header from the security config below."
-                            : item.fix}
+                          {fixText(item)}
                         </p>
                         <button
                           type="button"
@@ -319,17 +333,14 @@ export default function ReportView({ id }: { id: string }) {
             </ul>
           </section>
 
-          {headerLines.length > 0 && (
+          {config.length > 0 && (
             <section className={styles.section}>
               <h2 className={styles.heading}>Security headers config</h2>
-              <p className={styles.warning}>
-                Test the Content-Security-Policy header first. A wrong policy
-                can break the site, so start with the Report-Only version.
-              </p>
-              <pre className={styles.config}>{headerLines.join("\n")}</pre>
+              <p className={styles.warning}>{cspWarning}</p>
+              <pre className={styles.config}>{config.join("\n")}</pre>
               <button
                 type="button"
-                onClick={() => copy("config", headerLines.join("\n"))}
+                onClick={() => copy("config", config.join("\n"))}
                 className={styles.copy}
               >
                 {copied === "config" ? "Copied" : "Copy config"}
