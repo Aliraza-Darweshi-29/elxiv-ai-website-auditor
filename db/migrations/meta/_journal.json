@@ -15,6 +15,13 @@
       "when": 1798359677926,
       "tag": "0001_bumpy_silk_fever",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798641091354,
+      "tag": "0002_bent_deathstrike",
+      "breakpoints": true
     }
   ]
 }

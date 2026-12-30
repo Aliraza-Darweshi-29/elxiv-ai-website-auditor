@@ -1,19 +1,10 @@
 import "server-only";
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, lte, sql } from "drizzle-orm";
 
 import type { Finding } from "../features/checks/title";
 
 import { getDb } from "./index";
-import { audits, findings } from "./schema";
-
-export async function insertAudit(url: string) {
-  const [audit] = await getDb()
-    .insert(audits)
-    .values({ url, step: "fetching" })
-    .returning({ id: audits.id });
-
-  return audit.id;
-}
+import { audits, findings, limits } from "./schema";
 
 export async function findAudit(id: string) {
   const [audit] = await getDb().select().from(audits).where(eq(audits.id, id));
@@ -43,4 +34,41 @@ export function updateRunning(
     .set(values)
     .where(and(eq(audits.id, id), eq(audits.status, "running")))
     .returning({ id: audits.id });
+}
+
+export async function deleteExpired() {
+  const db = getDb();
+  const expired = lte(audits.expiresAt, sql`now()`);
+
+  await db.batch([
+    db
+      .delete(findings)
+      .where(
+        inArray(
+          findings.auditId,
+          db.select({ id: audits.id }).from(audits).where(expired),
+        ),
+      ),
+    db
+      .update(audits)
+      .set({
+        url: null,
+        pageTitle: null,
+        status: null,
+        step: null,
+        error: null,
+        score: null,
+        categoryScores: null,
+        links: null,
+        summary: null,
+        ipHash: null,
+        createdAt: null,
+      })
+      .where(and(expired, isNotNull(audits.url))),
+    // IP hashes are not kept once both of their windows are over.
+    db.delete(limits).where(
+      sql`coalesce(${limits.blockedUntil}, ${limits.windowStartedAt} + interval '24 hours', now()) <= now()
+        and coalesce(${limits.attemptsWindowStartedAt} + interval '1 hour', now()) <= now()`,
+    ),
+  ]);
 }

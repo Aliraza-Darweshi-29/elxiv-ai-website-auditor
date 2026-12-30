@@ -25,6 +25,21 @@ const verdicts = [
 
 const headerPattern = /[A-Z][A-Za-z]*(?:-[A-Za-z]+)+: .+$/;
 
+export function expiryDate(expiresAt: string) {
+  return new Date(expiresAt).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}
+
+export function daysLeft(expiresAt: string) {
+  const days = Math.ceil((Date.parse(expiresAt) - Date.now()) / 86_400_000);
+
+  return `${days} ${days === 1 ? "day" : "days"} left`;
+}
+
 export function sortFindings(findings: Finding[]) {
   return [...findings].sort(
     (a, b) => severities.indexOf(a.severity) - severities.indexOf(b.severity),

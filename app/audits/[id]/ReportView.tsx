@@ -7,6 +7,8 @@ import {
   brokenLinks,
   categories,
   cspWarning,
+  daysLeft,
+  expiryDate,
   fixText,
   headerLines,
   metricLines,
@@ -166,6 +168,12 @@ export default function ReportView({ id }: { id: string }) {
         <a href={report.url} rel="noreferrer" className={styles.url}>
           {report.url}
         </a>
+        {report.expiresAt && (
+          <p>
+            Expires on {expiryDate(report.expiresAt)} (
+            {daysLeft(report.expiresAt)})
+          </p>
+        )}
       </div>
 
       {report.status === "running" && (

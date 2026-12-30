@@ -53,6 +53,17 @@ export const audits = pgTable("audits", {
   ),
 });
 
+export const limits = pgTable("limits", {
+  key: text("key").primaryKey(),
+  used: integer("used").notNull().default(0),
+  windowStartedAt: timestamp("window_started_at", { withTimezone: true }),
+  blockedUntil: timestamp("blocked_until", { withTimezone: true }),
+  attempts: integer("attempts").notNull().default(0),
+  attemptsWindowStartedAt: timestamp("attempts_window_started_at", {
+    withTimezone: true,
+  }),
+});
+
 export const findings = pgTable(
   "findings",
   {

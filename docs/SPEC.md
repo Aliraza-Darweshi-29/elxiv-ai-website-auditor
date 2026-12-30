@@ -92,6 +92,8 @@ The audit runs with `after()`. The client polls its status.A run still running a
 | `POST /api/audits`             | `id`                   | 400, 429, 500 |
 | `GET /api/audits/[id]`         | Current step or report | 404, 410, 500 |
 | `POST /api/audits/[id]/cancel` | Confirmation           | 404, 409, 500 |
+| `GET /api/quota`               | Remaining and reset    | 500           |
+| `GET /api/cron/cleanup`        | Daily expiry cleanup   | 401           |
 
 ## Data
 

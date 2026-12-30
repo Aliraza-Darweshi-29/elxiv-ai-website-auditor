@@ -2,6 +2,7 @@ import {
   brokenLinks,
   categories,
   cspWarning,
+  expiryDate,
   fixText,
   headerLines,
   metricLines,
@@ -53,6 +54,9 @@ export function toMarkdown(report: Report) {
   return `${[
     `# ${report.pageTitle || new URL(report.url).hostname}`,
     report.url,
+    report.expiresAt
+      ? `This report expires on ${expiryDate(report.expiresAt)}.`
+      : "",
     `Overall score: ${report.score ?? "N/A"} / 100`,
     plainSummary(report),
     `## Scores\n\n${scores.map((line) => `- ${line}`).join("\n")}`,

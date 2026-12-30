@@ -1,10 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { insertFindings, updateRunning } from "../../db/audits";
+import { completeAudit } from "../../db/limits";
 import { checkPageSpeed } from "../checks/pagespeed";
 import { fetchPage } from "../fetch/fetchPage";
 import { runAudit } from "./runAudit";
 
+vi.mock("../../db/limits", () => ({ completeAudit: vi.fn() }));
 vi.mock("../../db/audits", () => ({
   insertFindings: vi.fn(),
   updateRunning: vi.fn(),
@@ -42,8 +44,7 @@ describe("runAudit", () => {
         expect.objectContaining({ title: "Page has no main heading" }),
       ]),
     );
-    expect(updateRunning).toHaveBeenLastCalledWith("id", {
-      status: "completed",
+    expect(completeAudit).toHaveBeenLastCalledWith("id", {
       pageTitle: "",
       links: { total: 0, checked: 0, items: [] },
       score: expect.any(Number),

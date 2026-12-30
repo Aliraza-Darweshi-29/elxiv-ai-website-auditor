@@ -2,8 +2,7 @@ import { z } from "zod";
 
 import { findAudit, listFindings, updateRunning } from "../../../../db/audits";
 import { errorMessage } from "../../../../features/audit/errorMessage";
-
-const DEADLINE_MS = 120_000;
+import { DEADLINE_MS } from "../../../../features/limits/rules";
 
 export async function GET(
   _request: Request,

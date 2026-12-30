@@ -1,4 +1,5 @@
 import { insertFindings, updateRunning } from "../../db/audits";
+import { completeAudit } from "../../db/limits";
 import { checkLinks } from "../checks/links";
 import { checkPageSpeed } from "../checks/pagespeed";
 import { checkSecurity } from "../checks/security";
@@ -37,8 +38,7 @@ export async function runAudit(id: string, url: string) {
     await updateRunning(id, { step: "saving" });
     // Findings are saved first so a completed report is never missing them.
     await insertFindings(id, findings);
-    await updateRunning(id, {
-      status: "completed",
+    await completeAudit(id, {
       pageTitle: title.pageTitle,
       links: links.links,
       ...scoreAudit(findings, speed.result),

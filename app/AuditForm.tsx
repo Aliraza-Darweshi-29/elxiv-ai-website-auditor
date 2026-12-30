@@ -3,6 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useActionState } from "react";
 
+import Quota from "./Quota";
+
 type FormState = { url: string; error?: string };
 
 const initialState: FormState = { url: "" };
@@ -61,6 +63,8 @@ export default function AuditForm() {
       <div aria-live="polite">
         {!isPending && state.error && <p role="alert">{state.error}</p>}
       </div>
+
+      <Quota key={state.error} />
     </div>
   );
 }
