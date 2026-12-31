@@ -1,23 +1,21 @@
 import { createHmac } from "node:crypto";
 
+import type { Quota } from "./types";
+
 export const IP_MAX = 3;
 export const SITE_MAX = 45;
 export const MAX_ATTEMPTS = 10;
 export const DEADLINE_MS = 120_000;
 
-export type Usage = {
-  used: number;
-  running: number;
-  resetAt: number | null;
-};
-
-export type Quota = { ip: Usage; site: Usage };
-
 export function clientHash(request: Request) {
+  const secret = process.env.IP_HASH_SECRET;
+
+  if (!secret) throw new Error("IP_HASH_SECRET is not set");
+
   // Vercel overwrites this header, so a visitor cannot choose the address.
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0].trim();
 
-  return createHmac("sha256", process.env.IP_HASH_SECRET!)
+  return createHmac("sha256", secret)
     .update(ip || "unknown")
     .digest("hex");
 }

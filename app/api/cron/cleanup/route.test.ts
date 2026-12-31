@@ -6,12 +6,13 @@ import { GET } from "./route";
 
 vi.mock("../../../../db/audits", () => ({ deleteExpired: vi.fn() }));
 
-const call = (token: string) =>
-  GET(
+function call(token: string) {
+  return GET(
     new Request("http://test", {
       headers: { authorization: `Bearer ${token}` },
     }),
   );
+}
 
 describe("GET /api/cron/cleanup", () => {
   it("runs only with the cron secret", async () => {

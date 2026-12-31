@@ -18,13 +18,14 @@ vi.mock("../../../db/limits", () => ({
 }));
 vi.stubEnv("IP_HASH_SECRET", "test-secret");
 
-const submit = (url: string) =>
-  POST(
+function submit(url: string) {
+  return POST(
     new Request("http://test/api/audits", {
       method: "POST",
       body: JSON.stringify({ url }),
     }),
   );
+}
 
 describe("POST /api/audits", () => {
   it("returns the id of a new audit", async () => {

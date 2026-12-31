@@ -1,10 +1,6 @@
 import { readQuota } from "../../../db/limits";
-import {
-  clientHash,
-  IP_MAX,
-  SITE_MAX,
-  type Usage,
-} from "../../../features/limits/rules";
+import { clientHash, IP_MAX, SITE_MAX } from "../../../features/limits/rules";
+import type { Usage } from "../../../features/limits/types";
 
 function summary(max: number, { used, running, resetAt }: Usage) {
   return { max, remaining: Math.max(0, max - used - running), resetAt };

@@ -22,6 +22,9 @@ export default function Quota() {
   const [now, setNow] = useState(0);
   const [version, setVersion] = useState(0);
 
+  const ipReset = quota?.ip.resetAt;
+  const siteReset = quota?.site.resetAt;
+
   useEffect(() => {
     let stopped = false;
 
@@ -44,9 +47,6 @@ export default function Quota() {
       stopped = true;
     };
   }, [version]);
-
-  const ipReset = quota?.ip.resetAt;
-  const siteReset = quota?.site.resetAt;
 
   useEffect(() => {
     const resets = [ipReset, siteReset].filter((time) => time != null);

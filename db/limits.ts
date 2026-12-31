@@ -1,12 +1,8 @@
 import "server-only";
 import { and, eq, sql } from "drizzle-orm";
 
-import {
-  DEADLINE_MS,
-  IP_MAX,
-  type Quota,
-  SITE_MAX,
-} from "../features/limits/rules";
+import { DEADLINE_MS, IP_MAX, SITE_MAX } from "../features/limits/rules";
+import type { Quota } from "../features/limits/types";
 
 import { getDb } from "./index";
 import { audits } from "./schema";
@@ -14,16 +10,18 @@ import { audits } from "./schema";
 const SITE_KEY = "site";
 
 // A full window ends at blocked_until, any other one 24 hours after it started.
-const windowEnd = sql.raw(
-  "coalesce(blocked_until, window_started_at + interval '24 hours')",
-);
+function windowEnd(prefix = "") {
+  return sql.raw(
+    `coalesce(${prefix}blocked_until, ${prefix}window_started_at + interval '24 hours')`,
+  );
+}
 
 function usedBy(key: string) {
-  return sql`coalesce((select used from limits where key = ${key} and ${windowEnd} > now()), 0)`;
+  return sql`coalesce((select used from limits where key = ${key} and ${windowEnd()} > now()), 0)`;
 }
 
 function resetOf(key: string) {
-  return sql`(select extract(epoch from ${windowEnd}) * 1000 from limits where key = ${key} and ${windowEnd} > now())`;
+  return sql`(select extract(epoch from ${windowEnd()}) * 1000 from limits where key = ${key} and ${windowEnd()} > now())`;
 }
 
 // Older runs are stuck and will never finish, so they stop holding a slot.
@@ -60,7 +58,9 @@ export async function reserveAudit(url: string, ipHash: string) {
     `),
   ]);
 
-  return rows[0]?.id as string | undefined;
+  const [row] = rows;
+
+  return typeof row?.id === "string" ? row.id : undefined;
 }
 
 export async function readQuota(ipHash: string): Promise<Quota> {
@@ -89,9 +89,7 @@ export async function completeAudit(
   values: Partial<typeof audits.$inferInsert>,
 ) {
   const db = getDb();
-  const active = sql.raw(
-    "coalesce(l.blocked_until, l.window_started_at + interval '24 hours') > now()",
-  );
+  const active = sql`${windowEnd("l.")} > now()`;
 
   // Both run in one transaction. The row lock keeps a cancel from landing
   // between charging the quota and completing the audit.
