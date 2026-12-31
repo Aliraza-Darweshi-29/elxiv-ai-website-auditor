@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import AuditForm from "./AuditForm";
 
 const criteria = [
@@ -8,6 +10,8 @@ const criteria = [
   ["Links", "Broken links on the page."],
   ["Structure", "Valid HTML, semantic tags and images."],
 ];
+
+const sampleId = process.env.SAMPLE_REPORT_ID;
 
 const styles = {
   main: "mx-auto w-full max-w-2xl space-y-10 px-4 py-12",
@@ -21,6 +25,8 @@ const styles = {
   card: "rounded border bg-surface p-4 hover:border-glow",
   name: "font-semibold",
   text: "text-sm text-muted",
+  links: "flex flex-wrap justify-center gap-6",
+  link: "underline",
 };
 
 export default function Home() {
@@ -47,6 +53,16 @@ export default function Home() {
           ))}
         </ul>
       </section>
+      <nav className={styles.links}>
+        {sampleId && (
+          <Link href={`/audits/${sampleId}`} className={styles.link}>
+            View a sample report
+          </Link>
+        )}
+        <Link href="/methodology" className={styles.link}>
+          How we check
+        </Link>
+      </nav>
     </main>
   );
 }
