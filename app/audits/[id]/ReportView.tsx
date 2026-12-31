@@ -26,6 +26,7 @@ const COPIED_MS = 2000;
 const steps: Record<string, string> = {
   fetching: "Fetching the page...",
   checking: "Running checks...",
+  explaining: "Writing explanations...",
   saving: "Saving the report...",
 };
 
@@ -231,6 +232,7 @@ export default function ReportView({ id }: { id: string }) {
               <span className={styles.outOf}> / 100</span>
             </p>
             <p>{plainSummary(report)}</p>
+            {report.summary && <p>{report.summary}</p>}
             <ul className={styles.scores}>
               {categories.map(([key, label]) => (
                 // Reports saved before scoring have no own-category scores.
@@ -313,6 +315,7 @@ export default function ReportView({ id }: { id: string }) {
                         : {item.title}
                       </summary>
                       <div className={styles.details}>
+                        {item.explanation && <p>{item.explanation}</p>}
                         <p>
                           <span className={styles.label}>Evidence: </span>
                           {item.evidence}

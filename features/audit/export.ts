@@ -21,6 +21,7 @@ export function toJson(report: Report) {
       pageTitle: report.pageTitle,
       score: report.score,
       summary: plainSummary(report),
+      aiSummary: report.summary,
       categoryScores: report.categoryScores,
       notes: notes(report),
       findings,
@@ -46,9 +47,12 @@ export function toMarkdown(report: Report) {
   const issues = findings.map((item) =>
     [
       `### ${item.severity.toUpperCase()}: ${item.title}`,
+      item.explanation,
       `Evidence: ${item.evidence}`,
       `How to fix: ${fixText(item)}`,
-    ].join("\n\n"),
+    ]
+      .filter(Boolean)
+      .join("\n\n"),
   );
 
   return `${[
@@ -59,6 +63,7 @@ export function toMarkdown(report: Report) {
       : "",
     `Overall score: ${report.score ?? "N/A"} / 100`,
     plainSummary(report),
+    report.summary,
     `## Scores\n\n${scores.map((line) => `- ${line}`).join("\n")}`,
     ...notes(report),
     "## Issues",

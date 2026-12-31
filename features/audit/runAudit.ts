@@ -6,6 +6,7 @@ import { checkSecurity } from "../checks/security";
 import { checkSeo } from "../checks/seo";
 import { checkStructure } from "../checks/structure";
 import { checkTitle } from "../checks/title";
+import { explain } from "../explain/explain";
 import { fetchMessages, fetchPage } from "../fetch/fetchPage";
 import { scoreAudit } from "./score";
 
@@ -35,12 +36,16 @@ export async function runAudit(id: string, url: string) {
       ...links.findings,
       ...speed.findings,
     ];
+    await updateRunning(id, { step: "explaining" });
+    const explained = await explain(page.url, findings);
+
     await updateRunning(id, { step: "saving" });
     // Findings are saved first so a completed report is never missing them.
-    await insertFindings(id, findings);
+    await insertFindings(id, explained.findings);
     await completeAudit(id, {
       pageTitle: title.pageTitle,
       links: links.links,
+      summary: explained.summary,
       ...scoreAudit(findings, speed.result),
     });
   } catch (error) {

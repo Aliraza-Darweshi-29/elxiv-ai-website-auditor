@@ -51,13 +51,16 @@ export async function GET(
       links: audit.links,
       summary: audit.summary,
       error: audit.status === "failed" ? errorMessage(audit.error) : undefined,
-      findings: items.map(({ category, severity, title, evidence, fix }) => ({
-        category,
-        severity,
-        title,
-        evidence,
-        fix,
-      })),
+      findings: items.map(
+        ({ category, severity, title, evidence, fix, explanation }) => ({
+          category,
+          severity,
+          title,
+          evidence,
+          fix,
+          explanation,
+        }),
+      ),
       expiresAt: audit.expiresAt,
     });
   } catch (error) {

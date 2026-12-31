@@ -12,6 +12,7 @@ export type Finding = {
   title: string;
   evidence: string;
   fix: string;
+  explanation?: string | null;
 };
 
 export function checkTitle(html: string) {
