@@ -1,1 +1,66 @@
 @import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --color-background: light-dark(#f7f4ec, #0f0f11);
+  --color-surface: light-dark(#fffdf8, #18181b);
+  --color-text: light-dark(#1f1e1c, #f1eee7);
+  --color-muted: light-dark(#66625b, #a5a19a);
+  --color-border: light-dark(#e3ded3, #2b2b30);
+  --color-accent: light-dark(#7a5c24, #d9bc7a);
+  --color-on-accent: light-dark(#fffdf8, #17140d);
+  --color-glow: light-dark(#c9a45c, #e8cc8a);
+  --color-critical: light-dark(#b23a30, #ff8a7a);
+  --color-high: light-dark(#a04a12, #f2a15f);
+  --color-medium: light-dark(#74477a, #c9a0ce);
+  --color-low: light-dark(#525c68, #a3afbd);
+}
+
+@layer base {
+  :root {
+    color-scheme: light dark;
+  }
+
+  :root[data-theme="light"] {
+    color-scheme: light;
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-text);
+  }
+
+  *,
+  ::before,
+  ::after {
+    border-color: var(--color-border);
+  }
+
+  input,
+  select {
+    background-color: var(--color-surface);
+  }
+
+  button:not(:disabled):hover,
+  input:hover,
+  select:hover {
+    border-color: var(--color-glow);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-glow);
+    outline-offset: 2px;
+  }
+}
+
+@media print {
+  :root:root {
+    color-scheme: light;
+  }
+}

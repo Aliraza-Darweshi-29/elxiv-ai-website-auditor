@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 type Limit = { max: number; remaining: number; resetAt: number | null };
 
 const styles = {
-  box: "space-y-1 rounded border p-3 text-sm",
+  box: "space-y-1 rounded border bg-surface p-3 text-sm text-muted",
   clock: "font-mono",
 };
 

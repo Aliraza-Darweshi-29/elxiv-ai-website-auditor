@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 
 import "./globals.css";
+import ThemeToggle from "./ThemeToggle";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -21,16 +22,29 @@ export const metadata: Metadata = {
 
 const styles = {
   html: "h-full antialiased",
-  body: "flex min-h-full flex-col",
+  body: "flex min-h-full flex-col font-sans",
+  bar: "flex justify-end px-4 pt-4 print:hidden",
 };
+
+// Runs before the first paint, so a saved theme does not flash.
+const themeScript = `try{const t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch{}`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} ${styles.html}`}
     >
-      <body className={styles.body}>{children}</body>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
+      <body className={styles.body}>
+        <div className={styles.bar}>
+          <ThemeToggle />
+        </div>
+        {children}
+      </body>
     </html>
   );
 }

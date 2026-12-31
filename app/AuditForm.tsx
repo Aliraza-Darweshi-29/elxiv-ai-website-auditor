@@ -12,8 +12,9 @@ const initialState: FormState = { url: "" };
 const styles = {
   wrapper: "space-y-4",
   form: "flex flex-col gap-2 sm:flex-row",
-  input: "flex-1 rounded border px-3 py-2",
-  button: "rounded border px-4 py-2 disabled:opacity-50",
+  input: "min-w-0 flex-1 rounded border px-3 py-2",
+  button:
+    "cursor-pointer rounded border border-accent bg-accent px-4 py-2 text-on-accent disabled:opacity-50",
 };
 
 export default function AuditForm() {

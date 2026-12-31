@@ -1,15 +1,52 @@
 import AuditForm from "./AuditForm";
 
+const criteria = [
+  ["Performance", "How fast the page loads on mobile."],
+  ["Accessibility", "Whether more people can use the page."],
+  ["SEO", "How well search engines can read it."],
+  ["Security", "HTTPS and protective headers."],
+  ["Links", "Broken links on the page."],
+  ["Structure", "Valid HTML, semantic tags and images."],
+];
+
 const styles = {
-  main: "mx-auto w-full max-w-xl space-y-6 px-4 py-12",
-  title: "text-2xl font-semibold",
+  main: "mx-auto w-full max-w-2xl space-y-10 px-4 py-12",
+  hero: "space-y-3 text-center",
+  title: "text-3xl font-semibold sm:text-4xl",
+  accent: "text-accent",
+  lead: "text-muted",
+  heading: "text-lg font-semibold",
+  section: "space-y-4",
+  grid: "grid gap-3 sm:grid-cols-2",
+  card: "rounded border bg-surface p-4 hover:border-glow",
+  name: "font-semibold",
+  text: "text-sm text-muted",
 };
 
 export default function Home() {
   return (
     <main className={styles.main}>
-      <h1 className={styles.title}>ELXIV Website Auditor</h1>
+      <header className={styles.hero}>
+        <h1 className={styles.title}>
+          <span className={styles.accent}>ELXIV</span> Website Auditor
+        </h1>
+        <p className={styles.lead}>
+          Check any web page and get a clear report with practical fixes. Free,
+          no signup.
+        </p>
+      </header>
       <AuditForm />
+      <section className={styles.section}>
+        <h2 className={styles.heading}>What we check</h2>
+        <ul className={styles.grid}>
+          {criteria.map(([name, text]) => (
+            <li key={name} className={styles.card}>
+              <h3 className={styles.name}>{name}</h3>
+              <p className={styles.text}>{text}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
     </main>
   );
 }

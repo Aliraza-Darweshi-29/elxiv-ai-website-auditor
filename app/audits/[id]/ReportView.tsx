@@ -52,6 +52,12 @@ const styles = {
   finding: "rounded border p-3 print:break-inside-avoid",
   findingTitle: "cursor-pointer font-semibold break-words",
   severity: "uppercase",
+  tones: {
+    critical: "text-critical",
+    high: "text-high",
+    medium: "text-medium",
+    low: "text-low",
+  },
   details: "mt-3 space-y-2 break-words",
   label: "font-semibold",
   copy: "rounded border px-3 py-1 print:hidden",
@@ -311,7 +317,11 @@ export default function ReportView({ id }: { id: string }) {
                   <li key={key} className={styles.finding}>
                     <details>
                       <summary className={styles.findingTitle}>
-                        <span className={styles.severity}>{item.severity}</span>
+                        <span
+                          className={`${styles.severity} ${styles.tones[item.severity]}`}
+                        >
+                          {item.severity}
+                        </span>
                         : {item.title}
                       </summary>
                       <div className={styles.details}>
