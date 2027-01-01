@@ -39,6 +39,7 @@ const sections = [
       "Automated tests find only some accessibility and security problems. A high score is not proof that a page is fully accessible or secure.",
       "Performance results come from a lab test and can change between runs.",
       "Some sites block automated visitors, so a working link or page may be reported as failed.",
+      "Some sites serve automated tools a simpler version than visitors see, so results may differ.",
       "AI explanations can be wrong. Check them against the evidence.",
     ],
   },

@@ -32,6 +32,7 @@ const steps: Record<string, string> = {
 };
 
 const styles = {
+  notice: "font-semibold",
   report: "space-y-8",
   site: "space-y-1",
   name: "text-xl font-semibold break-words",
@@ -181,10 +182,16 @@ export default function ReportView({ id }: { id: string }) {
           {report.url}
         </a>
         {report.expiresAt && (
-          <p>
-            Expires on {expiryDate(report.expiresAt)} (
-            {daysLeft(report.expiresAt)})
-          </p>
+          <>
+            <p>
+              Expires on {expiryDate(report.expiresAt)} (
+              {daysLeft(report.expiresAt)})
+            </p>
+            <p className={styles.notice}>
+              Save this page&apos;s link to open the report again before it
+              expires.
+            </p>
+          </>
         )}
       </div>
 

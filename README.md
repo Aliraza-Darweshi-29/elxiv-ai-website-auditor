@@ -41,6 +41,10 @@ A web app by **ELXIV Systems** that audits public web pages and turns the result
 - Up to 50 unique links are checked per page.
 - Reports are kept for 30 days.
 
+## Limitations
+
+- Some sites serve automated tools a simpler version than visitors see, so results may differ.
+
 ## Security
 
 - Only public `http` and `https` URLs are accepted.
