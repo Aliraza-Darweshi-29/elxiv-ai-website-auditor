@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { Suspense } from "react";
 
 import "./globals.css";
+import HomeLink from "./HomeLink";
 import ThemeToggle from "./ThemeToggle";
 
 const geistSans = Geist({
@@ -23,7 +25,7 @@ export const metadata: Metadata = {
 const styles = {
   html: "h-full antialiased",
   body: "flex min-h-full flex-col font-sans",
-  bar: "flex justify-end px-4 pt-4 print:hidden",
+  bar: "flex justify-end gap-2 px-4 pt-4 print:hidden",
 };
 
 // Runs before the first paint, so a saved theme does not flash.
@@ -41,6 +43,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className={styles.body}>
         <div className={styles.bar}>
+          {/* The path is only known at request time on report pages. */}
+          <Suspense>
+            <HomeLink />
+          </Suspense>
           <ThemeToggle />
         </div>
         {children}
