@@ -10,6 +10,7 @@ import {
   plainSummary,
   sortFindings,
 } from "./display";
+import { pointsLabel } from "./score";
 import type { Report } from "./types";
 
 export function toJson(report: Report) {
@@ -47,6 +48,7 @@ export function toMarkdown(report: Report) {
   const issues = findings.map((item) =>
     [
       `### ${item.severity.toUpperCase()}: ${item.title}`,
+      pointsLabel(item) && `Score impact: ${pointsLabel(item)}`,
       item.explanation,
       `Evidence: ${item.evidence}`,
       `How to fix: ${fixText(item)}`,

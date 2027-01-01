@@ -12,6 +12,16 @@ const titles = (url: string, headers = {}) =>
   checkSecurity(new URL(url), headers).map((finding) => finding.title);
 
 describe("checkSecurity", () => {
+  it("names a report-only content security policy", () => {
+    const evidence = checkSecurity(new URL("https://example.com"), {
+      "content-security-policy-report-only": "default-src 'self'",
+    }).map((finding) => finding.evidence);
+
+    expect(evidence.join()).toContain(
+      "Only Content-Security-Policy-Report-Only",
+    );
+  });
+
   it("finds nothing on a well configured page", () => {
     expect(titles("https://example.com", good)).toEqual([]);
   });

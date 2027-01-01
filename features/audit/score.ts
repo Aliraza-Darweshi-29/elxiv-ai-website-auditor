@@ -15,6 +15,13 @@ const penalties: Record<Finding["severity"], number> = {
   low: 5,
 };
 
+// Performance and Accessibility use Lighthouse scores, so nothing is deducted.
+export function pointsLabel({ category, severity }: Finding) {
+  return category === "performance" || category === "accessibility"
+    ? ""
+    : `-${penalties[severity]} points`;
+}
+
 function scoreCategory(findings: Finding[], category: Finding["category"]) {
   const score = findings
     .filter((finding) => finding.category === category)

@@ -40,7 +40,9 @@ export function checkSecurity(url: URL, headers: IncomingHttpHeaders = {}) {
       finding(
         "medium",
         "No content security policy",
-        "The Content-Security-Policy header is missing.",
+        headers["content-security-policy-report-only"]
+          ? "Only Content-Security-Policy-Report-Only was found. It reports problems but blocks nothing."
+          : "The Content-Security-Policy header is missing.",
         "Test first, it can break the site: Content-Security-Policy-Report-Only: default-src 'self'",
       ),
     );

@@ -18,6 +18,7 @@ import {
   sortFindings,
 } from "../../../features/audit/display";
 import { toJson, toMarkdown } from "../../../features/audit/export";
+import { pointsLabel } from "../../../features/audit/score";
 import type { Report } from "../../../features/audit/types";
 
 const POLL_MS = 2000;
@@ -38,8 +39,12 @@ const styles = {
   actions: "flex flex-wrap gap-3 print:hidden",
   action: "rounded border px-4 py-2",
   section: "space-y-3",
-  overall: "text-5xl font-semibold",
-  outOf: "text-base",
+  ring: "mx-auto size-40",
+  track: "stroke-border",
+  progress: "stroke-glow",
+  overall: "fill-text text-[9px] font-semibold",
+  outOf: "fill-muted text-[3.5px]",
+  points: "text-sm font-normal text-muted",
   scores: "grid grid-cols-2 gap-3",
   score: "rounded border p-3 print:break-inside-avoid",
   scoreValue: "text-2xl font-semibold",
@@ -233,10 +238,43 @@ export default function ReportView({ id }: { id: string }) {
           </div>
 
           <section className={styles.section}>
-            <p className={styles.overall}>
-              {report.score ?? "N/A"}
-              <span className={styles.outOf}> / 100</span>
-            </p>
+            <svg
+              viewBox="0 0 36 36"
+              role="img"
+              aria-label={`Overall score: ${report.score ?? "N/A"} out of 100`}
+              className={styles.ring}
+            >
+              <circle
+                cx="18"
+                cy="18"
+                r="16"
+                fill="none"
+                strokeWidth="2.5"
+                className={styles.track}
+              />
+              <circle
+                cx="18"
+                cy="18"
+                r="16"
+                fill="none"
+                strokeWidth="2.5"
+                pathLength="100"
+                strokeDasharray={`${report.score ?? 0} 100`}
+                transform="rotate(-90 18 18)"
+                className={styles.progress}
+              />
+              <text
+                x="18"
+                y="19.5"
+                textAnchor="middle"
+                className={styles.overall}
+              >
+                {report.score ?? "N/A"}
+              </text>
+              <text x="18" y="25" textAnchor="middle" className={styles.outOf}>
+                / 100
+              </text>
+            </svg>
             <p>{plainSummary(report)}</p>
             {report.summary && <p>{report.summary}</p>}
             <ul className={styles.scores}>
@@ -322,7 +360,10 @@ export default function ReportView({ id }: { id: string }) {
                         >
                           {item.severity}
                         </span>
-                        : {item.title}
+                        : {item.title}{" "}
+                        <span className={styles.points}>
+                          {pointsLabel(item)}
+                        </span>
                       </summary>
                       <div className={styles.details}>
                         {item.explanation && <p>{item.explanation}</p>}
